@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IndieDev Store — Cửa Hàng Ứng Dụng Độc Lập</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.25s ease-out forwards',
+                        'slide-up': 'slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'slide-left': 'slideLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(16px) scale(0.98)' },
+                            '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+                        },
+                        slideLeft: {
+                            '0%': { transform: 'translateX(100%)' },
+                            '100%': { transform: 'translateX(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for sleek UI */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.7);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Toast Notification Container (Thay thế cho alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- Navigation Bar -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-xl bg-white/80 dark:bg-slate-950/80 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-3">
+                <!-- Brand Logo -->
+                <a href="#" onclick="resetFilters(event)" class="flex items-center gap-2.5 shrink-0 group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-brand-500/25 group-hover:scale-105 transition-transform">
+                        <i data-lucide="layers" class="w-5 h-5"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-display font-bold text-lg tracking-tight leading-none text-slate-900 dark:text-white">Indie<span class="text-brand-600 dark:text-brand-500">Store</span></span>
+                        <span class="text-[10px] font-medium text-slate-500 dark:text-slate-400 tracking-wider uppercase mt-0.5">By Creator</span>
+                    </div>
+                </a>
+
+                <!-- Search Bar (Desktop & Tablet) -->
+                <div class="hidden md:flex flex-1 max-w-md mx-4">
+                    <div class="relative w-full">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="Tìm kiếm ứng dụng, công cụ, nền tảng..." 
+                            class="w-full pl-10 pr-4 py-2 text-sm bg-slate-100/80 dark:bg-slate-900 border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-slate-900 rounded-xl outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500">
+                    </div>
+                </div>
+
+                <!-- Right Actions -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- My Purchases / Licenses Button -->
+                    <button onclick="openLibraryModal()" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors relative" title="Ứng dụng đã mua">
+                        <i data-lucide="key-round" class="w-5 h-5"></i>
+                        <span id="library-badge" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500"></span>
+                    </button>
+
+                    <!-- Dark Mode Toggle -->
+                    <button onclick="toggleDarkMode()" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors" title="Chuyển giao diện Sáng/Tối">
+                        <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+                    </button>
+
+                    <!-- Shopping Cart Trigger -->
+                    <button onclick="toggleCartDrawer(true)" class="relative p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors" title="Giỏ hàng">
+                        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                        <span id="cart-count" class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-600 text-white text-[11px] font-bold flex items-center justify-center shadow-sm">0</span>
+                    </button>
+
+                    <!-- Publish App CTA (Creator Mode) -->
+                    <button onclick="openPublishModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 text-sm font-semibold shadow-sm transition-all active:scale-95">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Đăng bán App</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Search Bar -->
+            <div class="pb-3 md:hidden">
+                <div class="relative w-full">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input type="text" id="mobile-search-input" oninput="handleSearch(this.value)" placeholder="Tìm kiếm ứng dụng..." 
+                        class="w-full pl-10 pr-4 py-2 text-sm bg-slate-100 dark:bg-slate-900 border border-transparent focus:border-brand-500 rounded-xl outline-none transition-all">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20">
+        
+        <!-- Hero Banner -->
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-10 lg:p-12 mb-10 shadow-xl border border-slate-800">
+            <!-- Decorative Glows -->
+            <div class="absolute -top-24 -right-24 w-72 h-72 bg-brand-500/30 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-violet-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-xs font-medium text-indigo-200">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Phiên bản 2026 • Trực tiếp từ Nhà Phát Triển Độc Lập
+                    </div>
+                    <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.15]">
+                        Phần mềm tinh gọn, <br class="hidden sm:inline">
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 via-purple-300 to-pink-300">giải quyết vấn đề thực tế.</span>
+                    </h1>
+                    <p class="text-slate-300 text-sm sm:text-base max-w-xl leading-relaxed">
+                        Khám phá bộ sưu tập ứng dụng, công cụ AI và tiện ích đa nền tảng được thiết kế tỉ mỉ, không quảng cáo rác, mua một lần dùng trọn đời hoặc tải miễn phí.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-3 pt-1">
+                        <a href="#app-catalog" class="px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-sm shadow-lg shadow-brand-600/30 transition-all flex items-center gap-2">
+                            <span>Khám phá ứng dụng</span>
+                            <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+                        </a>
+                        <button onclick="openPublishModal()" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-sm backdrop-blur-md transition-all flex items-center gap-2">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+                            <span>Đăng sản phẩm của bạn</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Featured App Spotlight Card -->
+                <div class="lg:col-span-5">
+                    <div id="hero-featured-card" class="rounded-2xl bg-white/10 backdrop-blur-xl border border-white/15 p-5 shadow-2xl hover:border-white/25 transition-all">
+                        <!-- Populated dynamically by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Catalog Controls & Category Filter -->
+        <section id="app-catalog" class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <!-- Category Pills -->
+                <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <!-- Buttons injected via JS -->
+                </div>
+
+                <!-- Sort & Platform Filter -->
+                <div class="flex items-center gap-2 self-start sm:self-auto shrink-0">
+                    <select id="platform-filter" onchange="handlePlatformFilter(this.value)" class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 outline-none focus:border-brand-500 cursor-pointer">
+                        <option value="ALL">Mọi nền tảng</option>
+                        <option value="iOS">iOS</option>
+                        <option value="Android">Android</option>
+                        <option value="Web">Web App</option>
+                        <option value="macOS">macOS</option>
+                        <option value="Windows">Windows</option>
+                    </select>
+
+                    <select id="sort-filter" onchange="handleSortFilter(this.value)" class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 outline-none focus:border-brand-500 cursor-pointer">
+                        <option value="featured">Nổi bật nhất</option>
+                        <option value="newest">Mới cập nhật</option>
+                        <option value="price-asc">Giá: Thấp đến Cao</option>
+                        <option value="price-desc">Giá: Cao đến Thấp</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Stats & Active Filter Info -->
+            <div class="flex items-center justify-between text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                <p>Hiển thị <strong id="app-count-label" class="text-slate-900 dark:text-white font-semibold">0</strong> ứng dụng</p>
+                <button id="reset-filter-btn" onclick="resetFilters()" class="hidden text-brand-600 dark:text-brand-400 hover:underline font-medium flex items-center gap-1">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Xóa bộ lọc
+                </button>
+            </div>
+
+            <!-- App Showcase Grid -->
+            <div id="apps-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- App Cards injected via JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden py-16 text-center rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 bg-white/50 dark:bg-slate-900/30">
+                <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="package-search" class="w-7 h-7"></i>
+                </div>
+                <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white mb-1">Không tìm thấy ứng dụng nào</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-5">Thử thay đổi từ khóa tìm kiếm, chọn danh mục khác hoặc tự tay đăng bán ứng dụng mới của bạn ngay bây giờ.</p>
+                <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-500 transition-colors">
+                    Xem tất cả ứng dụng
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-950 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-brand-600 flex items-center justify-center text-white">
+                    <i data-lucide="layers" class="w-4 h-4"></i>
+                </div>
+                <span class="font-display font-bold text-slate-900 dark:text-white">IndieStore</span>
+                <span>• Cửa hàng ứng dụng chính chủ.</span>
+            </div>
+            <div class="flex items-center gap-6">
+                <button onclick="openLibraryModal()" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Kho License đã mua</button>
+                <button onclick="openPublishModal()" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Creator Studio</button>
+                <button onclick="resetDemoData()" class="hover:text-rose-500 transition-colors text-xs">Khôi phục dữ liệu mẫu</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: APP DETAILS MODAL                                            -->
+    <!-- ===================================================================== -->
+    <div id="details-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-slate-950/70 backdrop-blur-sm animate-fade-in">
+        <div class="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl animate-slide-up">
+            <!-- Top Sticky Close Bar -->
+            <div class="sticky top-0 z-20 flex items-center justify-between px-6 py-4 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-100 dark:border-slate-800">
+                <span id="modal-category-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">Danh mục</span>
+                <div class="flex items-center gap-2">
+                    <button id="modal-delete-app-btn" onclick="" class="hidden p-2 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors" title="Xóa ứng dụng này">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="closeDetailsModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="details-modal-body" class="p-6 sm:p-8 space-y-8">
+                <!-- Content injected dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: PUBLISH NEW APP MODAL (CREATOR DASHBOARD)                    -->
+    <!-- ===================================================================== -->
+    <div id="publish-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-slate-950/70 backdrop-blur-sm animate-fade-in">
+        <div class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl animate-slide-up">
+            <div class="sticky top-0 z-20 flex items-center justify-between px-6 py-4 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-brand-600 text-white flex items-center justify-center">
+                        <i data-lucide="rocket" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white">Đăng Bán Ứng Dụng Mới</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Phát hành trực tiếp lên cửa hàng của bạn</p>
+                    </div>
+                </div>
+                <button onclick="closePublishModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="publish-form" onsubmit="handlePublishSubmit(event)" class="p-6 sm:p-8 space-y-5">
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Tên ứng dụng *</label>
+                        <input type="text" id="app-name" required placeholder="VD: NoteFlow AI" 
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:border-brand-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Danh mục *</label>
+                        <select id="app-category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:border-brand-500 outline-none">
+                            <option value="Năng suất">Năng suất</option>
+                            <option value="AI & Công cụ">AI & Công cụ</option>
+                            <option value="Tiện ích">Tiện ích</option>
+                            <option value="Thiết kế">Thiết kế</option>
+                            <option value="Trò chơi">Trò chơi</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Khẩu hiệu ngắn (Tagline) *</label>
+                    <input type="text" id="app-tagline" required placeholder="VD: Ghi chú thông minh tự động tóm tắt bằng AI" 
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:border-brand-500 outline-none">
+                </div>
+
+                <div class="grid sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Giá bán (VNĐ) *</label>
+                        <input type="number" id="app-price" required min="0" step="1000" value="99000" placeholder="0 = Miễn phí" 
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:border-brand-500 outline-none">
+                        <span class="text-[11px] text-slate-400 mt-1 block">Nhập 0 nếu Miễn phí</span>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Phiên bản *</label>
+                        <input type="text" id="app-version" required value="v1.0.0" placeholder="v1.0.0" 
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:border-brand-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Màu biểu tượng</label>
+                        <select id="app-gradient" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:border-brand-500 outline-none">
+                            <option value="from-indigo-500 to-purple-600">Tím Indigo</option>
+                            <option value="from-emerald-500 to-teal-600">Xanh Ngọc</option>
+                            <option value="from-amber-500 to-orange-600">Cam Năng Lượng</option>
+                            <option value="from-rose-500 to-pink-600">Hồng Hiện Đại</option>
+                            <option value="from-sky-500 to-blue-600">Xanh Đại Dương</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-2">Nền tảng hỗ trợ *</label>
+                    <div class="flex flex-wrap gap-2">
+                        <label class="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-xs font-medium">
+                            <input type="checkbox" name="platforms" value="iOS" class="accent-brand-600" checked> iOS
+                        </label>
+                        <label class="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-xs font-medium">
+                            <input type="checkbox" name="platforms" value="Android" class="accent-brand-600" checked> Android
+                        </label>
+                        <label class="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-xs font-medium">
+                            <input type="checkbox" name="platforms" value="Web" class="accent-brand-600"> Web
+                        </label>
+                        <label class="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-xs font-medium">
+                            <input type="checkbox" name="platforms" value="macOS" class="accent-brand-600"> macOS
+                        </label>
+                        <label class="cursor-pointer inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-xs font-medium">
+                            <input type="checkbox" name="platforms" value="Windows" class="accent-brand-600"> Windows
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Tính năng nổi bật (Mỗi dòng 1 tính năng)</label>
+                    <textarea id="app-features" rows="3" placeholder="Đồng bộ đám mây tức thì&#10;Hoạt động ngoại tuyến 100%&#10;Không quảng cáo, bảo mật tuyệt đối" 
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:border-brand-500 outline-none"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Mô tả chi tiết *</label>
+                    <textarea id="app-description" rows="3" required placeholder="Giới thiệu câu chuyện, cách hoạt động và lợi ích ứng dụng mang lại cho người dùng..." 
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:border-brand-500 outline-none"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Link tải bộ cài / Truy cập App *</label>
+                    <input type="url" id="app-download-url" required value="https://github.com/indiedev/release-download" placeholder="https://..." 
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:border-brand-500 outline-none">
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+                    <button type="button" onclick="closePublishModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                        Hủy bỏ
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold shadow-lg shadow-brand-600/25 transition-all flex items-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        <span>Xuất bản lên Store</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- DRAWER: SHOPPING CART & CHECKOUT SIMULATION                           -->
+    <!-- ===================================================================== -->
+    <div id="cart-drawer-backdrop" onclick="toggleCartDrawer(false)" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm transition-opacity"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <!-- Drawer Header -->
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-center gap-2.5">
+                <i data-lucide="shopping-bag" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i>
+                <h2 class="font-display font-bold text-lg text-slate-900 dark:text-white">Giỏ hàng của bạn</h2>
+            </div>
+            <button onclick="toggleCartDrawer(false)" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Drawer Body (Items or Checkout View) -->
+        <div id="cart-drawer-content" class="flex-1 overflow-y-auto p-6">
+            <!-- Injected dynamically -->
+        </div>
+
+        <!-- Drawer Footer -->
+        <div id="cart-drawer-footer" class="p-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50">
+            <!-- Injected dynamically -->
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: PURCHASED LIBRARY & LICENSE KEYS                             -->
+    <!-- ===================================================================== -->
+    <div id="library-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-slate-950/70 backdrop-blur-sm animate-fade-in">
+        <div class="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl animate-slide-up">
+            <div class="sticky top-0 z-20 flex items-center justify-between px-6 py-4 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="key-round" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white">Kho Ứng Dụng & Bản Quyền</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Tải xuống bộ cài và sao chép mã kích hoạt trọn đời</p>
+                    </div>
+                </div>
+                <button onclick="closeLibraryModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="library-modal-body" class="p-6 space-y-4">
+                <!-- Purchased items injected dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // =========================================================================
+        // 1. INITIAL MOCK DATA (Ứng dụng mẫu do chính tác giả tạo)
+        // =========================================================================
+        const DEFAULT_APPS = [
+            {
+                id: 'app-1',
+                name: 'FocusFlow Pro',
+                tagline: 'Trình quản lý thời gian Pomodoro & chặn xao nhãng tối giản',
+                category: 'Năng suất',
+                price: 149000,
+                version: 'v2.4.1',
+                rating: 4.9,
+                reviewsCount: 128,
+                platforms: ['macOS', 'Windows', 'iOS'],
+                icon: 'timer',
+                gradient: 'from-indigo-500 to-purple-600',
+                featured: true,
+                isCustom: false,
+                size: '24.5 MB',
+                updatedAt: '01/12/2026',
+                requirements: 'macOS 12+, Windows 10/11 hoặc iOS 16+',
+                description: 'FocusFlow Pro được thiết kế dành riêng cho lập trình viên, nhà thiết kế và người làm việc sáng tạo. Ứng dụng kết hợp kỹ thuật Pomodoro với âm thanh trắng tự nhiên và thống kê hiệu suất chuyên sâu theo từng dự án.',
+                features: [
+                    'Đồng bộ thời gian thực giữa máy tính và điện thoại',
+                    'Tự động bật chế độ Không làm phiền khi vào phiên tập trung',
+                    'Trình phát âm thanh mưa, quán cà phê, sóng biển tích hợp sẵn',
+                    'Báo cáo thời gian làm việc trực quan theo tuần/tháng'
+                ],
+                changelog: 'v2.4.1: Tối ưu mức tiêu thụ pin 35%, bổ sung widget màn hình khóa iOS.',
+                downloadUrl: 'https://github.com/indiedev/focusflow-pro/releases'
+            },
+            {
+                id: 'app-2',
+                name: 'VietPrompt Studio',
+                tagline: 'Kho câu lệnh AI tối ưu tiếng Việt & trợ lý viết nội dung',
+                category: 'AI & Công cụ',
+                price: 199000,
+                version: 'v1.8.0',
+                rating: 4.8,
+                reviewsCount: 94,
+                platforms: ['Web', 'macOS', 'Windows'],
+                icon: 'sparkles',
+                gradient: 'from-emerald-500 to-teal-600',
+                featured: false,
+                isCustom: false,
+                size: '18.2 MB',
+                updatedAt: '28/11/2026',
+                requirements: 'Trình duyệt hiện đại hoặc Desktop App (64-bit)',
+                description: 'Bộ công cụ giúp bạn khai thác tối đa sức mạnh của các mô hình AI lớn (ChatGPT, Claude, Gemini) với hơn 500+ mẫu Prompt chuẩn hóa cho Marketing, Lập trình, Phân tích dữ liệu và Học tập.',
+                features: [
+                    'Phím tắt gọi nhanh ở bất kỳ đâu trên màn hình',
+                    'Tự động biến đổi văn bản thô thành email chuyên nghiệp',
+                    'Hỗ trợ lưu trữ biến số động và chia sẻ bộ Prompt nhóm',
+                    'Không giới hạn số lượng thư mục cá nhân'
+                ],
+                changelog: 'v1.8.0: Thêm 80 mẫu prompt phân tích tài chính và tối ưu SEO.',
+                downloadUrl: 'https://github.com/indiedev/vietprompt-studio/releases'
+            },
+            {
+                id: 'app-3',
+                name: 'SnapPixel Color',
+                tagline: 'Lấy mã màu màn hình & tạo bảng màu UI chỉ với 1 cú nhấp',
+                category: 'Thiết kế',
+                price: 0,
+                version: 'v3.1.0',
+                rating: 5.0,
+                reviewsCount: 215,
+                platforms: ['macOS', 'Windows'],
+                icon: 'pipette',
+                gradient: 'from-rose-500 to-pink-600',
+                featured: false,
+                isCustom: false,
+                size: '9.8 MB',
+                updatedAt: '20/11/2026',
+                requirements: 'macOS 11+ hoặc Windows 10+',
+                description: 'Tiện ích siêu nhẹ nằm gọn trên thanh menu giúp các Designer và Frontend Developer hút mã màu (HEX, RGB, HSL, Tailwind CSS) từ bất kỳ điểm ảnh nào trên màn hình với độ phóng đại 16x.',
+                features: [
+                    'Tự động chuyển đổi mã màu sang class Tailwind CSS gần nhất',
+                    'Kiểm tra độ tương phản chuẩn WCAG AA/AAA ngay lập tức',
+                    'Lịch sử 50 mã màu đã chọn gần nhất',
+                    'Hoàn toàn miễn phí và không thu thập dữ liệu'
+                ],
+                changelog: 'v3.1.0: Hỗ trợ xuất bảng màu trực tiếp sang file Figma Tokens.',
+                downloadUrl: 'https://github.com/indiedev/snappixel/releases'
+            },
+            {
+                id: 'app-4',
+                name: 'ChiTieu Mini',
+                tagline: 'Quản lý thu chi cá nhân siêu tốc, không cần liên kết ngân hàng',
+                category: 'Tiện ích',
+                price: 79000,
+                version: 'v1.5.2',
+                rating: 4.7,
+                reviewsCount: 162,
+                platforms: ['iOS', 'Android'],
+                icon: 'wallet',
+                gradient: 'from-amber-500 to-orange-600',
+                featured: false,
+                isCustom: false,
+                size: '15.4 MB',
+                updatedAt: '15/11/2026',
+                requirements: 'iOS 15.0+ hoặc Android 10+',
+                description: 'Ghi chép khoản chi tiêu chỉ mất 3 giây. Dữ liệu lưu trực tiếp trên thiết bị và sao lưu iCloud/Google Drive cá nhân, đảm bảo sự riêng tư tài chính 100%.',
+                features: [
+                    'Nhập liệu thông minh bằng ngôn ngữ tự nhiên (VD: "Ăn trưa 45k")',
+                    'Cảnh báo tự động khi sắp vượt ngân sách tháng',
+                    'Xuất báo cáo Excel/CSV chỉ với một chạm',
+                    'Hỗ trợ FaceID / Vân tay khóa ứng dụng'
+                ],
+                changelog: 'v1.5.2: Cải thiện tốc độ khởi động và thêm biểu đồ dòng tiền.',
+                downloadUrl: 'https://github.com/indiedev/chitieu-mini/releases'
+            },
+            {
+                id: 'app-5',
+                name: 'ClipVault Pro',
+                tagline: 'Quản lý lịch sử Clipboard thông minh & bảo mật',
+                category: 'Tiện ích',
+                price: 119000,
+                version: 'v2.0.4',
+                rating: 4.9,
+                reviewsCount: 83,
+                platforms: ['macOS', 'Windows'],
+                icon: 'clipboard-check',
+                gradient: 'from-sky-500 to-blue-600',
+                featured: false,
+                isCustom: false,
+                size: '12.1 MB',
+                updatedAt: '10/11/2026',
+                requirements: 'macOS 12+ hoặc Windows 11',
+                description: 'Không bao giờ lo mất đoạn văn bản, đường dẫn hay hình ảnh bạn vừa sao chép. ClipVault lưu trữ không giới hạn và cho phép tìm kiếm mờ (fuzzy search) trong tích tắc.',
+                features: [
+                    'Tự động nhận diện và ẩn thông tin nhạy cảm (mật khẩu, thẻ)',
+                    'Ghim các đoạn văn bản mẫu thường dùng',
+                    'Dán văn bản thuần (Plain text) loại bỏ định dạng rườm rà',
+                    'Mã hóa AES-256 cục bộ'
+                ],
+                changelog: 'v2.0.4: Bổ sung tính năng OCR trích xuất chữ từ ảnh đã copy.',
+                downloadUrl: 'https://github.com/indiedev/clipvault/releases'
+            },
+            {
+                id: 'app-6',
+                name: 'Pixel Knight: Rogue',
+                tagline: 'Game nhập vai đi cảnh màn hình dọc giải trí nhanh',
+                category: 'Trò chơi',
+                price: 49000,
+                version: 'v1.2.0',
+                rating: 4.8,
+                reviewsCount: 310,
+                platforms: ['iOS', 'Android'],
+                icon: 'gamepad-2',
+                gradient: 'from-violet-600 to-fuchsia-600',
+                featured: false,
+                isCustom: false,
+                size: '68.0 MB',
+                updatedAt: '02/11/2026',
+                requirements: 'iOS 14+ hoặc Android 9+',
+                description: 'Tựa game Indie đồ họa Pixel Art thủ công. Điều khiển bằng một tay, vượt qua 50 tầng hầm ngục với hàng trăm vật phẩm kết hợp ngẫu nhiên. Chơi mọi lúc mọi nơi không cần mạng.',
+                features: [
+                    'Chơi offline 100%, không quảng cáo ép buộc, không hút máu',
+                    'Hơn 120 vũ khí và kỹ năng phối hợp độc đáo',
+                    'Nhạc nền Chiptune 8-bit được sáng tác riêng',
+                    'Hỗ trợ tay cầm Bluetooth'
+                ],
+                changelog: 'v1.2.0: Mở khóa nhân vật Pháp Sư Bóng Đêm và 10 màn chơi mới.',
+                downloadUrl: 'https://github.com/indiedev/pixel-knight/releases'
+            }
+        ];
+
+        const CATEGORIES = ['Tất cả', 'Năng suất', 'AI & Công cụ', 'Tiện ích', 'Thiết kế', 'Trò chơi'];
+
+        // =========================================================================
+        // 2. STATE MANAGEMENT (Lưu trữ qua localStorage)
+        // =========================================================================
+        let state = {
+            apps: [],
+            cart: [],
+            purchased: [], // { appId, licenseKey, purchaseDate }
+            selectedCategory: 'Tất cả',
+            selectedPlatform: 'ALL',
+            sortBy: 'featured',
+            searchQuery: '',
+            checkoutStep: 'cart', // 'cart' | 'payment' | 'success'
+            paymentMethod: 'vietqr'
+        };
+
+        // Load saved data from localStorage
+        function initState() {
+            try {
+                const savedApps = localStorage.getItem('indiestore_apps_v1');
+                const savedCart = localStorage.getItem('indiestore_cart_v1');
+                const savedPurchased = localStorage.getItem('indiestore_purchased_v1');
+                const savedTheme = localStorage.getItem('indiestore_theme');
+
+                state.apps = savedApps ? JSON.parse(savedApps) : [...DEFAULT_APPS];
+                state.cart = savedCart ? JSON.parse(savedCart) : [];
+                state.purchased = savedPurchased ? JSON.parse(savedPurchased) : [];
+
+                if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {
+                console.error('Lỗi đọc dữ liệu lưu trữ:', e);
+                state.apps = [...DEFAULT_APPS];
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('indiestore_apps_v1', JSON.stringify(state.apps));
+                localStorage.setItem('indiestore_cart_v1', JSON.stringify(state.cart));
+                localStorage.setItem('indiestore_purchased_v1', JSON.stringify(state.purchased));
+            } catch (e) {
+                console.error('Lỗi lưu dữ liệu:', e);
+            }
+        }
+
+        // =========================================================================
+        // 3. HELPER FUNCTIONS
+        // =========================================================================
+        function formatCurrency(amount) {
+            if (amount === 0) return 'Miễn phí';
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+        }
+
+        function generateLicenseKey(appName) {
+            const prefix = appName.replace(/[^a-zA-Z0-9]/g, '').substring(0, 4).toUpperCase().padEnd(4, 'X');
+            const seg = () => Math.random().toString(36).substring(2, 6).toUpperCase();
+            return `${prefix}-${seg()}-${seg()}-${seg()}`;
+        }
+
+        function isAppPurchased(appId) {
+            return state.purchased.some(item => item.appId === appId);
+        }
+
+        function isAppInCart(appId) {
+            return state.cart.includes(appId);
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-800 dark:border-slate-200',
+                info: 'bg-brand-600 text-white border-brand-500',
+                warning: 'bg-amber-500 text-white border-amber-400'
+            };
+
+            const icons = {
+                success: 'check-circle-2',
+                info: 'info',
+                warning: 'alert-circle'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-xl text-sm font-medium animate-slide-up ${colors[type] || colors.success}`;
+            toast.innerHTML = `
+                <i data-lucide="${icons[type] || 'check-circle-2'}" class="w-4 h-4 shrink-0"></i>
+                <span class="flex-1">${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons({ root: toast });
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3000);
+        }
+
+        function copyToClipboard(text, label = 'Đã sao chép!') {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(label, 'success');
+        }
+
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('indiestore_theme', isDark ? 'dark' : 'light');
+        }
+
+        function resetDemoData() {
+            localStorage.removeItem('indiestore_apps_v1');
+            localStorage.removeItem('indiestore_cart_v1');
+            localStorage.removeItem('indiestore_purchased_v1');
+            state.apps = [...DEFAULT_APPS];
+            state.cart = [];
+            state.purchased = [];
+            renderAll();
+            showToast('Đã khôi phục dữ liệu cửa hàng mặc định', 'info');
+        }
+
+        // =========================================================================
+        // 4. RENDERING LOGIC
+        // =========================================================================
+        function renderHeroSpotlight() {
+            const container = document.getElementById('hero-featured-card');
+            const featuredApp = state.apps.find(a => a.featured) || state.apps[0];
+            if (!featuredApp) return;
+
+            const purchased = isAppPurchased(featuredApp.id);
+
+            container.innerHTML = `
+                <div class="flex items-start justify-between gap-4 mb-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${featuredApp.gradient} flex items-center justify-center text-white shadow-lg shrink-0">
+                            <i data-lucide="${featuredApp.icon || 'box'}" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">★ Nổi bật tuần này</span>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-white leading-snug">${featuredApp.name}</h3>
+                            <p class="text-xs text-slate-300">${featuredApp.category} • ${featuredApp.version}</p>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-white/15 text-white font-bold text-xs shrink-0">
+                        ${formatCurrency(featuredApp.price)}
+                    </span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-200 line-clamp-2 mb-4 leading-relaxed">
+                    ${featuredApp.tagline}
+                </p>
+                <div class="flex items-center justify-between pt-3 border-t border-white/10">
+                    <div class="flex items-center gap-1.5">
+                        ${featuredApp.platforms.map(p => `<span class="px-2 py-0.5 rounded-md bg-white/10 text-[11px] font-medium text-indigo-200">${p}</span>`).join('')}
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="openDetailsModal('${featuredApp.id}')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition-colors">
+                            Chi tiết
+                        </button>
+                        ${purchased 
+                            ? `<button onclick="openLibraryModal()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition-colors">Đã sở hữu</button>`
+                            : featuredApp.price === 0 
+                                ? `<button onclick="claimFreeApp('${featuredApp.id}')" class="px-3 py-1.5 rounded-xl bg-white text-slate-900 hover:bg-indigo-50 text-xs font-bold transition-colors">Tải miễn phí</button>`
+                                : `<button onclick="addToCart('${featuredApp.id}')" class="px-3 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-400 text-white text-xs font-bold transition-colors">Mua ngay</button>`
+                        }
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('category-filters');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = state.selectedCategory === cat;
+                return `
+                    <button onclick="handleCategorySelect('${cat}')" 
+                        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
+                            isActive 
+                            ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm' 
+                            : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800'
+                        }">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function getFilteredApps() {
+            return state.apps
+                .filter(app => {
+                    const matchCategory = state.selectedCategory === 'Tất cả' || app.category === state.selectedCategory;
+                    const matchPlatform = state.selectedPlatform === 'ALL' || app.platforms.includes(state.selectedPlatform);
+                    const q = state.searchQuery.trim().toLowerCase();
+                    const matchQuery = !q || 
+                        app.name.toLowerCase().includes(q) || 
+                        app.tagline.toLowerCase().includes(q) || 
+                        app.category.toLowerCase().includes(q) ||
+                        app.platforms.some(p => p.toLowerCase().includes(q));
+                    return matchCategory && matchPlatform && matchQuery;
+                })
+                .sort((a, b) => {
+                    if (state.sortBy === 'price-asc') return a.price - b.price;
+                    if (state.sortBy === 'price-desc') return b.price - a.price;
+                    if (state.sortBy === 'newest') return (b.isCustom ? 1 : 0) - (a.isCustom ? 1 : 0);
+                    return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
+                });
+        }
+
+        function renderAppsGrid() {
+            const grid = document.getElementById('apps-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countLabel = document.getElementById('app-count-label');
+            const resetBtn = document.getElementById('reset-filter-btn');
+
+            const filtered = getFilteredApps();
+            countLabel.textContent = filtered.length;
+
+            const hasActiveFilters = state.selectedCategory !== 'Tất cả' || state.selectedPlatform !== 'ALL' || state.searchQuery.trim() !== '';
+            resetBtn.classList.toggle('hidden', !hasActiveFilters);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(app => {
+                const purchased = isAppPurchased(app.id);
+                const inCart = isAppInCart(app.id);
+
+                let actionButton = '';
+                if (purchased) {
+                    actionButton = `
+                        <button onclick="openLibraryModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 text-xs font-bold flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="check" class="w-3.5 h-3.5"></i> Đã sở hữu
+                        </button>
+                    `;
+                } else if (app.price === 0) {
+                    actionButton = `
+                        <button onclick="claimFreeApp('${app.id}')" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Tải về
+                        </button>
+                    `;
+                } else if (inCart) {
+                    actionButton = `
+                        <button onclick="toggleCartDrawer(true)" class="px-3.5 py-2 rounded-xl bg-brand-100 dark:bg-brand-500/20 text-brand-700 dark:text-brand-300 text-xs font-bold flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i> Trong giỏ
+                        </button>
+                    `;
+                } else {
+                    actionButton = `
+                        <button onclick="addToCart('${app.id}')" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm shadow-brand-600/20 transition-all active:scale-95">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Thêm vào giỏ
+                        </button>
+                    `;
+                }
+
+                return `
+                    <article class="group relative flex flex-col justify-between rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/90 p-5 sm:p-6 hover:shadow-xl hover:shadow-slate-200/50 dark:hover:shadow-black/40 hover:-translate-y-1 transition-all duration-200">
+                        <div>
+                            <!-- Top Row: Icon & Price -->
+                            <div class="flex items-start justify-between gap-4 mb-4">
+                                <div onclick="openDetailsModal('${app.id}')" class="cursor-pointer w-14 h-14 rounded-2xl bg-gradient-to-br ${app.gradient} flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform shrink-0">
+                                    <i data-lucide="${app.icon || 'box'}" class="w-7 h-7"></i>
+                                </div>
+                                <div class="flex flex-col items-end gap-1.5">
+                                    <span class="px-3 py-1 rounded-full text-xs font-bold ${
+                                        app.price === 0 
+                                        ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400' 
+                                        : 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white'
+                                    }">
+                                        ${formatCurrency(app.price)}
+                                    </span>
+                                    <div class="flex items-center gap-1 text-xs text-amber-500 font-semibold">
+                                        <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i>
+                                        <span>${app.rating || '5.0'}</span>
+                                        <span class="text-slate-400 font-normal">(${app.reviewsCount || 1})</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Title & Category -->
+                            <div class="mb-2">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="text-[11px] font-semibold text-brand-600 dark:text-brand-400">${app.category}</span>
+                                    <span class="text-slate-300 dark:text-slate-700">•</span>
+                                    <span class="text-[11px] text-slate-400">${app.version}</span>
+                                    ${app.isCustom ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-bold">Mới đăng</span>` : ''}
+                                </div>
+                                <h3 onclick="openDetailsModal('${app.id}')" class="cursor-pointer font-display font-bold text-lg text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                                    ${app.name}
+                                </h3>
+                            </div>
+
+                            <!-- Tagline -->
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed mb-4">
+                                ${app.tagline}
+                            </p>
+                        </div>
+
+                        <!-- Bottom Row: Platforms & Actions -->
+                        <div class="pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-1">
+                                ${app.platforms.slice(0, 3).map(plat => `
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-medium">
+                                        ${plat}
+                                    </span>
+                                `).join('')}
+                                ${app.platforms.length > 3 ? `<span class="text-[11px] text-slate-400">+${app.platforms.length - 3}</span>` : ''}
+                            </div>
+
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="openDetailsModal('${app.id}')" class="p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Xem chi tiết">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                                ${actionButton}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function updateBadges() {
+            const cartCount = document.getElementById('cart-count');
+            cartCount.textContent = state.cart.length;
+            cartCount.classList.toggle('scale-0', state.cart.length === 0);
+
+            const libBadge = document.getElementById('library-badge');
+            libBadge.classList.toggle('hidden', state.purchased.length === 0);
+        }
+
+        function renderAll() {
+            renderHeroSpotlight();
+            renderCategories();
+            renderAppsGrid();
+            updateBadges();
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 5. FILTER & SEARCH HANDLERS
+        // =========================================================================
+        function handleCategorySelect(category) {
+            state.selectedCategory = category;
+            renderCategories();
+            renderAppsGrid();
+            lucide.createIcons();
+        }
+
+        function handlePlatformFilter(platform) {
+            state.selectedPlatform = platform;
+            renderAppsGrid();
+            lucide.createIcons();
+        }
+
+        function handleSortFilter(sortVal) {
+            state.sortBy = sortVal;
+            renderAppsGrid();
+            lucide.createIcons();
+        }
+
+        function handleSearch(query) {
+            state.searchQuery = query;
+            // Sync both desktop and mobile search inputs
+            document.getElementById('search-input').value = query;
+            document.getElementById('mobile-search-input').value = query;
+            renderAppsGrid();
+            lucide.createIcons();
+        }
+
+        function resetFilters(e) {
+            if (e) e.preventDefault();
+            state.selectedCategory = 'Tất cả';
+            state.selectedPlatform = 'ALL';
+            state.sortBy = 'featured';
+            state.searchQuery = '';
+            document.getElementById('search-input').value = '';
+            document.getElementById('mobile-search-input').value = '';
+            document.getElementById('platform-filter').value = 'ALL';
+            document.getElementById('sort-filter').value = 'featured';
+            renderAll();
+        }
+
+        // =========================================================================
+        // 6. APP DETAILS MODAL
+        // =========================================================================
+        function openDetailsModal(appId) {
+            const app = state.apps.find(a => a.id === appId);
+            if (!app) return;
+
+            const modal = document.getElementById('details-modal');
+            const body = document.getElementById('details-modal-body');
+            const badge = document.getElementById('modal-category-badge');
+            const deleteBtn = document.getElementById('modal-delete-app-btn');
+
+            badge.textContent = `${app.category} • ${app.version}`;
+
+            if (app.isCustom) {
+                deleteBtn.classList.remove('hidden');
+                deleteBtn.onclick = () => deleteCustomApp(app.id);
+            } else {
+                deleteBtn.classList.add('hidden');
+            }
+
+            const purchased = isAppPurchased(app.id);
+            const purchasedRecord = state.purchased.find(p => p.appId === app.id);
+
+            body.innerHTML = `
+                <!-- App Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                    <div class="flex items-center gap-4">
+                        <div class="w-20 h-20 rounded-3xl bg-gradient-to-br ${app.gradient} flex items-center justify-center text-white shadow-xl shrink-0">
+                            <i data-lucide="${app.icon || 'box'}" class="w-10 h-10"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-display font-extrabold text-2xl text-slate-900 dark:text-white">${app.name}</h2>
+                            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">${app.tagline}</p>
+                            <div class="flex flex-wrap items-center gap-2 mt-2.5">
+                                <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-500 bg-amber-500/10 px-2.5 py-0.5 rounded-full">
+                                    ★ ${app.rating || '5.0'} (${app.reviewsCount || 1} đánh giá)
+                                </span>
+                                <span class="text-xs text-slate-400">Dung lượng: ${app.size || '18 MB'}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800">
+                        <div class="text-xl font-display font-extrabold text-slate-900 dark:text-white">
+                            ${formatCurrency(app.price)}
+                        </div>
+                        ${purchased 
+                            ? `<a href="${app.downloadUrl}" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold flex items-center gap-2 shadow-lg shadow-emerald-600/25 transition-all">
+                                <i data-lucide="download" class="w-4 h-4"></i> Tải bộ cài ngay
+                               </a>`
+                            : app.price === 0
+                                ? `<button onclick="claimFreeApp('${app.id}'); closeDetailsModal();" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-bold flex items-center gap-2 transition-all">
+                                    <i data-lucide="download" class="w-4 h-4"></i> Nhận miễn phí
+                                   </button>`
+                                : `<button onclick="addToCart('${app.id}'); closeDetailsModal(); toggleCartDrawer(true);" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-bold flex items-center gap-2 shadow-lg shadow-brand-600/25 transition-all">
+                                    <i data-lucide="shopping-bag" class="w-4 h-4"></i> Mua ngay
+                                   </button>`
+                        }
+                    </div>
+                </div>
+
+                ${purchasedRecord ? `
+                <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">✓ Bạn đã sở hữu bản quyền ứng dụng này</span>
+                        <p class="font-mono text-sm font-bold text-slate-900 dark:text-white mt-0.5">${purchasedRecord.licenseKey}</p>
+                    </div>
+                    <button onclick="copyToClipboard('${purchasedRecord.licenseKey}', 'Đã sao chép License Key!')" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-emerald-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 flex items-center gap-1.5 self-start sm:self-auto">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> Sao chép Key
+                    </button>
+                </div>
+                ` : ''}
+
+                <!-- Interactive App Preview Mockup -->
+                <div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 p-4 sm:p-6">
+                    <div class="flex items-center gap-1.5 mb-3">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        <span class="text-[11px] text-slate-400 ml-2 font-mono">${app.name.toLowerCase().replace(/\s+/g, '-')}-preview.app</span>
+                    </div>
+                    <div class="rounded-xl bg-gradient-to-br ${app.gradient} p-6 sm:p-8 text-white relative overflow-hidden">
+                        <div class="max-w-md space-y-2 relative z-10">
+                            <span class="px-2.5 py-1 rounded-md bg-black/20 text-xs font-medium backdrop-blur-sm">Giao diện trực quan • Tốc độ cao</span>
+                            <h4 class="font-display font-bold text-xl sm:text-2xl pt-1">${app.tagline}</h4>
+                            <p class="text-xs sm:text-sm text-white/85">Tương thích hoàn hảo trên ${app.platforms.join(', ')}.</p>
+                        </div>
+                        <i data-lucide="${app.icon || 'box'}" class="w-32 h-32 text-white/15 absolute -right-4 -bottom-4 rotate-12"></i>
+                    </div>
+                </div>
+
+                <!-- Description & Features Grid -->
+                <div class="grid md:grid-cols-12 gap-6">
+                    <div class="md:col-span-7 space-y-4">
+                        <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Giới thiệu ứng dụng</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            ${app.description}
+                        </p>
+
+                        <h3 class="font-display font-bold text-base text-slate-900 dark:text-white pt-2">Tính năng nổi bật</h3>
+                        <ul class="space-y-2.5">
+                            ${(app.features || []).map(feat => `
+                                <li class="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-300">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0 mt-0.5"></i>
+                                    <span>${feat}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+
+                    <div class="md:col-span-5 space-y-4">
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 space-y-3 text-xs">
+                            <h4 class="font-display font-bold text-sm text-slate-900 dark:text-white">Thông số kỹ thuật</h4>
+                            <div class="flex justify-between py-1.5 border-b border-slate-200/60 dark:border-slate-700/60">
+                                <span class="text-slate-500">Nền tảng</span>
+                                <span class="font-semibold text-slate-800 dark:text-slate-200">${app.platforms.join(', ')}</span>
+                            </div>
+                            <div class="flex justify-between py-1.5 border-b border-slate-200/60 dark:border-slate-700/60">
+                                <span class="text-slate-500">Phiên bản</span>
+                                <span class="font-semibold text-slate-800 dark:text-slate-200">${app.version}</span>
+                            </div>
+                            <div class="flex justify-between py-1.5 border-b border-slate-200/60 dark:border-slate-700/60">
+                                <span class="text-slate-500">Cập nhật</span>
+                                <span class="font-semibold text-slate-800 dark:text-slate-200">${app.updatedAt || 'Hôm nay'}</span>
+                            </div>
+                            <div class="pt-1">
+                                <span class="text-slate-500 block mb-1">Yêu cầu hệ thống</span>
+                                <span class="font-medium text-slate-800 dark:text-slate-200">${app.requirements || 'Hỗ trợ đa thiết bị'}</span>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-brand-500/10 border border-indigo-100 dark:border-brand-500/20 text-xs space-y-1.5">
+                            <span class="font-bold text-brand-700 dark:text-brand-300 flex items-center gap-1.5">
+                                <i data-lucide="git-commit" class="w-3.5 h-3.5"></i> Nhật ký cập nhật
+                            </span>
+                            <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                                ${app.changelog || 'Phát hành phiên bản ổn định đầu tiên.'}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons({ root: modal });
+        }
+
+        function closeDetailsModal() {
+            const modal = document.getElementById('details-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function deleteCustomApp(appId) {
+            state.apps = state.apps.filter(a => a.id !== appId);
+            state.cart = state.cart.filter(id => id !== appId);
+            saveState();
+            closeDetailsModal();
+            renderAll();
+            showToast('Đã gỡ ứng dụng khỏi cửa hàng', 'info');
+        }
+
+        // =========================================================================
+        // 7. PUBLISH NEW APP (CREATOR STUDIO)
+        // =========================================================================
+        function openPublishModal() {
+            const modal = document.getElementById('publish-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons({ root: modal });
+        }
+
+        function closePublishModal() {
+            const modal = document.getElementById('publish-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handlePublishSubmit(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('app-name').value.trim();
+            const category = document.getElementById('app-category').value;
+            const tagline = document.getElementById('app-tagline').value.trim();
+            const price = parseInt(document.getElementById('app-price').value, 10) || 0;
+            const version = document.getElementById('app-version').value.trim() || 'v1.0.0';
+            const gradient = document.getElementById('app-gradient').value;
+            const description = document.getElementById('app-description').value.trim();
+            const downloadUrl = document.getElementById('app-download-url').value.trim();
+
+            const platformCheckboxes = document.querySelectorAll('input[name="platforms"]:checked');
+            const platforms = Array.from(platformCheckboxes).map(cb => cb.value);
+            if (platforms.length === 0) platforms.push('Web');
+
+            const featuresRaw = document.getElementById('app-features').value.trim();
+            const features = featuresRaw 
+                ? featuresRaw.split('\n').map(f => f.trim()).filter(Boolean)
+                : ['Thiết kế tối giản, hiệu năng mượt mà', 'Cập nhật miễn phí trọn đời', 'Hỗ trợ trực tiếp từ nhà phát triển'];
+
+            const categoryIcons = {
+                'Năng suất': 'check-square',
+                'AI & Công cụ': 'bot',
+                'Tiện ích': 'wrench',
+                'Thiết kế': 'palette',
+                'Trò chơi': 'gamepad-2'
+            };
+
+            const newApp = {
+                id: 'app-' + Date.now(),
+                name,
+                tagline,
+                category,
+                price,
+                version,
+                rating: 5.0,
+                reviewsCount: 1,
+                platforms,
+                icon: categoryIcons[category] || 'box',
+                gradient,
+                featured: false,
+                isCustom: true,
+                size: '16.0 MB',
+                updatedAt: new Date().toLocaleDateString('vi-VN'),
+                requirements: `Hỗ trợ ${platforms.join(', ')}`,
+                description,
+                features,
+                changelog: `${version}: Phát hành chính thức trên IndieStore.`,
+                downloadUrl
+            };
+
+            state.apps.unshift(newApp);
+            saveState();
+            e.target.reset();
+            closePublishModal();
+            resetFilters();
+            showToast(`Đã xuất bản "${name}" lên cửa hàng!`, 'success');
+        }
+
+        // =========================================================================
+        // 8. SHOPPING CART, FREE DOWNLOAD & CHECKOUT SIMULATION
+        // =========================================================================
+        function addToCart(appId) {
+            if (isAppPurchased(appId)) {
+                showToast('Bạn đã sở hữu ứng dụng này rồi!', 'info');
+                return;
+            }
+            if (!state.cart.includes(appId)) {
+                state.cart.push(appId);
+                saveState();
+                renderAll();
+                showToast('Đã thêm ứng dụng vào giỏ hàng', 'success');
+            }
+        }
+
+        function removeFromCart(appId) {
+            state.cart = state.cart.filter(id => id !== appId);
+            saveState();
+            renderAll();
+            renderCartDrawer();
+        }
+
+        function claimFreeApp(appId) {
+            const app = state.apps.find(a => a.id === appId);
+            if (!app) return;
+
+            if (!isAppPurchased(appId)) {
+                state.purchased.unshift({
+                    appId: app.id,
+                    licenseKey: 'FREE-' + generateLicenseKey(app.name),
+                    purchaseDate: new Date().toLocaleDateString('vi-VN')
+                });
+                saveState();
+                renderAll();
+            }
+            showToast(`Đã thêm "${app.name}" vào Kho Ứng Dụng!`, 'success');
+            openLibraryModal();
+        }
+
+        function toggleCartDrawer(open) {
+            const backdrop = document.getElementById('cart-drawer-backdrop');
+            const drawer = document.getElementById('cart-drawer');
+
+            if (open) {
+                state.checkoutStep = 'cart';
+                renderCartDrawer();
+                backdrop.classList.remove('hidden');
+                setTimeout(() => drawer.classList.remove('translate-x-full'), 10);
+            } else {
+                drawer.classList.add('translate-x-full');
+                setTimeout(() => backdrop.classList.add('hidden'), 300);
+            }
+        }
+
+        function renderCartDrawer() {
+            const content = document.getElementById('cart-drawer-content');
+            const footer = document.getElementById('cart-drawer-footer');
+
+            const cartApps = state.cart
+                .map(id => state.apps.find(a => a.id === id))
+                .filter(Boolean);
+
+            const totalAmount = cartApps.reduce((sum, app) => sum + app.price, 0);
+
+            // STEP 1: CART LIST
+            if (state.checkoutStep === 'cart') {
+                if (cartApps.length === 0) {
+                    content.innerHTML = `
+                        <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                            <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mb-4">
+                                <i data-lucide="shopping-bag" class="w-8 h-8"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-base text-slate-900 dark:text-white mb-1">Giỏ hàng đang trống</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xs mb-5">Hãy chọn những ứng dụng hữu ích để nâng cao hiệu suất công việc của bạn.</p>
+                            <button onclick="toggleCartDrawer(false)" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold hover:bg-brand-500">
+                                Tiếp tục khám phá
+                            </button>
+                        </div>
+                    `;
+                    footer.innerHTML = '';
+                    lucide.createIcons({ root: content });
+                    return;
+                }
+
+                content.innerHTML = `
+                    <div class="space-y-3">
+                        ${cartApps.map(app => `
+                            <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${app.gradient} flex items-center justify-center text-white shrink-0">
+                                        <i data-lucide="${app.icon || 'box'}" class="w-5 h-5"></i>
+                                    </div>
+                                    <div class="truncate">
+                                        <h4 class="font-display font-bold text-sm text-slate-900 dark:text-white truncate">${app.name}</h4>
+                                        <p class="text-xs text-slate-500 dark:text-slate-400">${app.platforms.join(', ')}</p>
+                                        <p class="text-xs font-bold text-brand-600 dark:text-brand-400 mt-0.5">${formatCurrency(app.price)}</p>
+                                    </div>
+                                </div>
+                                <button onclick="removeFromCart('${app.id}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors shrink-0" title="Xóa">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+
+                footer.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="text-slate-500 dark:text-slate-400">Tạm tính (${cartApps.length} ứng dụng)</span>
+                            <span class="font-display font-extrabold text-lg text-slate-900 dark:text-white">${formatCurrency(totalAmount)}</span>
+                        </div>
+                        <button onclick="proceedToPayment()" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-bold text-sm shadow-lg shadow-brand-600/25 transition-all flex items-center justify-center gap-2">
+                            <span>Tiến hành thanh toán</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+            } 
+            // STEP 2: PAYMENT SIMULATION (VietQR / MoMo / Card)
+            else if (state.checkoutStep === 'payment') {
+                content.innerHTML = `
+                    <div class="space-y-5 animate-fade-in">
+                        <button onclick="state.checkoutStep='cart'; renderCartDrawer();" class="text-xs font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center gap-1">
+                            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Quay lại giỏ hàng
+                        </button>
+
+                        <div>
+                            <h3 class="font-display font-bold text-base text-slate-900 dark:text-white mb-1">Chọn phương thức thanh toán</h3>
+                            <p class="text-xs text-slate-500">Kích hoạt bản quyền & nhận link tải ngay lập tức</p>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="state.paymentMethod='vietqr'; renderCartDrawer();" class="p-3 rounded-xl border text-center transition-all ${state.paymentMethod === 'vietqr' ? 'border-brand-600 bg-brand-50/70 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300' : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'}">
+                                <i data-lucide="qr-code" class="w-5 h-5 mx-auto mb-1"></i>
+                                <span class="text-xs font-bold block">VietQR</span>
+                            </button>
+                            <button onclick="state.paymentMethod='momo'; renderCartDrawer();" class="p-3 rounded-xl border text-center transition-all ${state.paymentMethod === 'momo' ? 'border-pink-600 bg-pink-50/70 dark:bg-pink-500/15 text-pink-700 dark:text-pink-300' : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'}">
+                                <i data-lucide="smartphone" class="w-5 h-5 mx-auto mb-1"></i>
+                                <span class="text-xs font-bold block">Ví MoMo</span>
+                            </button>
+                            <button onclick="state.paymentMethod='card'; renderCartDrawer();" class="p-3 rounded-xl border text-center transition-all ${state.paymentMethod === 'card' ? 'border-brand-600 bg-brand-50/70 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300' : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'}">
+                                <i data-lucide="credit-card" class="w-5 h-5 mx-auto mb-1"></i>
+                                <span class="text-xs font-bold block">Thẻ Quốc Tế</span>
+                            </button>
+                        </div>
+
+                        <!-- Simulated QR / Payment Box -->
+                        <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-center space-y-3">
+                            <div class="w-36 h-36 mx-auto rounded-2xl bg-white p-3 shadow-sm border border-slate-200 flex flex-col items-center justify-center">
+                                <i data-lucide="qr-code" class="w-24 h-24 text-slate-900"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-500">Số tiền thanh toán</p>
+                                <p class="font-display font-extrabold text-xl text-brand-600 dark:text-brand-400">${formatCurrency(totalAmount)}</p>
+                            </div>
+                            <p class="text-[11px] text-slate-400">Nội dung CK: <strong class="text-slate-700 dark:text-slate-200 font-mono">INDIESTORE ${Math.floor(1000 + Math.random()*9000)}</strong></p>
+                        </div>
+                    </div>
+                `;
+
+                footer.innerHTML = `
+                    <button onclick="completeCheckout()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        <span>Xác nhận đã thanh toán</span>
+                    </button>
+                `;
+            }
+
+            lucide.createIcons({ root: drawer });
+        }
+
+        function proceedToPayment() {
+            state.checkoutStep = 'payment';
+            renderCartDrawer();
+        }
+
+        function completeCheckout() {
+            const now = new Date().toLocaleDateString('vi-VN');
+            state.cart.forEach(appId => {
+                const app = state.apps.find(a => a.id === appId);
+                if (app && !isAppPurchased(appId)) {
+                    state.purchased.unshift({
+                        appId: app.id,
+                        licenseKey: generateLicenseKey(app.name),
+                        purchaseDate: now
+                    });
+                }
+            });
+
+            state.cart = [];
+            saveState();
+            renderAll();
+            toggleCartDrawer(false);
+            showToast('Thanh toán thành công! Bản quyền đã được kích hoạt.', 'success');
+            openLibraryModal();
+        }
+
+        // =========================================================================
+        // 9. PURCHASED LIBRARY & LICENSE MODAL
+        // =========================================================================
+        function openLibraryModal() {
+            const modal = document.getElementById('library-modal');
+            const body = document.getElementById('library-modal-body');
+
+            if (state.purchased.length === 0) {
+                body.innerHTML = `
+                    <div class="py-12 text-center">
+                        <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="package-open" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-base text-slate-900 dark:text-white mb-1">Chưa có ứng dụng nào</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto mb-4">Các ứng dụng bạn mua hoặc tải miễn phí sẽ hiển thị tại đây kèm mã License kích hoạt.</p>
+                        <button onclick="closeLibraryModal()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold">
+                            Khám phá cửa hàng
+                        </button>
+                    </div>
+                `;
+            } else {
+                body.innerHTML = state.purchased.map(record => {
+                    const app = state.apps.find(a => a.id === record.appId);
+                    if (!app) return '';
+                    return `
+                        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex items-start gap-3.5">
+                                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${app.gradient} flex items-center justify-center text-white shrink-0">
+                                    <i data-lucide="${app.icon || 'box'}" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h4 class="font-display font-bold text-base text-slate-900 dark:text-white">${app.name}</h4>
+                                        <span class="text-[11px] px-2 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-medium">${app.version}</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-0.5">Ngày nhận: ${record.purchaseDate}</p>
+                                    <div class="mt-2 inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                                        <span class="font-mono text-xs font-bold text-brand-600 dark:text-brand-400">${record.licenseKey}</span>
+                                        <button onclick="copyToClipboard('${record.licenseKey}', 'Đã sao chép License Key!')" class="text-slate-400 hover:text-slate-700 dark:hover:text-white" title="Sao chép">
+                                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <a href="${app.downloadUrl}" target="_blank" rel="noopener noreferrer" onclick="showToast('Đang mở liên kết tải ${app.name}...', 'info')" 
+                                class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 transition-all">
+                                <i data-lucide="download" class="w-4 h-4"></i> Tải xuống
+                            </a>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons({ root: modal });
+        }
+
+        function closeLibraryModal() {
+            const modal = document.getElementById('library-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Close modals on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeDetailsModal();
+                closePublishModal();
+                closeLibraryModal();
+                toggleCartDrawer(false);
+            }
+        });
+
+        // Boot Application
+        window.addEventListener('DOMContentLoaded', () => {
+            initState();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
